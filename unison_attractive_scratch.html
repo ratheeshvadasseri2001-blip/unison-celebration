@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNISON – Scratch to Reveal</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ffd778;--cream:#fff8e8}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;overflow-x:hidden;
+background:radial-gradient(ellipse at 15% 15%,#713c9b 0,transparent 35%),
+radial-gradient(ellipse at 85% 20%,#126e80 0,transparent 33%),
+radial-gradient(ellipse at 50% 100%,#a33b68 0,transparent 40%),
+linear-gradient(135deg,#101637,#182b56 48%,#24133c)}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(2px);pointer-events:none}
+body:before{width:240px;height:240px;background:#f6c85f20;top:5%;left:-70px}
+body:after{width:300px;height:300px;background:#56e0d21b;bottom:-90px;right:-80px}
+.wrap{width:min(100%,650px);text-align:center;position:relative;z-index:1}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:#ffe7a5;font-size:.78rem;font-weight:700}
+h1{font-size:clamp(2.2rem,9vw,4rem);margin:8px 0 4px;letter-spacing:.08em;text-shadow:0 5px 28px #0008}
+.subtitle{font-size:clamp(1rem,4vw,1.25rem);font-weight:600;color:#fff3cf;margin:0 0 7px}
+.college{font-size:.9rem;opacity:.88;margin:0 0 25px}
+.card{position:relative;border:1px solid #ffffff50;border-radius:28px;padding:clamp(20px,6vw,42px);
+background:linear-gradient(145deg,#ffffff19,#ffffff08);box-shadow:0 24px 70px #0005,inset 0 1px #ffffff40;
+backdrop-filter:blur(12px);overflow:hidden}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid #ffd77855;border-radius:20px;pointer-events:none}
+.instruction{color:#fff7df;font-size:.95rem;margin:0 0 18px}
+.reveal{position:relative;margin:auto;width:min(100%,460px);height:190px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#fff0bc,#f9cc63 45%,#e7a83a);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px #0004;border:2px solid #fff7d5}
+.word{font-weight:900;letter-spacing:.16em;font-size:clamp(2.5rem,10vw,4.5rem);color:#46225e;text-shadow:0 3px 0 #fff7b8,0 8px 20px #9a5c1b55;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.footer{margin-top:22px;color:#fff0c6;font-size:.95rem}
+button{margin-top:18px;border:0;border-radius:999px;padding:12px 24px;font-weight:800;color:#2b1747;background:linear-gradient(135deg,#fff0b2,#ffc74f);box-shadow:0 7px 22px #0003;cursor:pointer}
+button:active{transform:scale(.98)}
+.confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:10;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(900deg);opacity:.1}}
+@media(max-width:420px){.reveal{height:165px}.college{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">A celebration of togetherness</div>
+  <h1>UNISON</h1>
+  <p class="subtitle">United in Unity, celebration in joy</p>
+  <p class="college">Nirmala Sadan Training College for Special Education</p>
+  <section class="card">
+    <p class="instruction">✨ Scratch the golden layer to reveal our union name ✨</p>
+    <div class="reveal" id="reveal">
+      <div class="word">UNISON</div>
+      <canvas id="scratch" aria-label="Scratch here to reveal UNISON"></canvas>
+    </div>
+    <div class="footer">Together we shine • Together we celebrate</div>
+    <button id="reset" type="button">Start Again</button>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById('scratch'),ctx=canvas.getContext('2d');
+let drawing=false, revealed=false;
+function sizeCanvas(){
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ paintCover();
+}
+function paintCover(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ ctx.globalCompositeOperation='source-over';
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#d8dbe5');g.addColorStop(.45,'#9ca4b7');g.addColorStop(1,'#e8eaf0');
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // subtle glitter dots
+ for(let i=0;i<180;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.45})`;ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h,Math.random()*1.7+.3,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#27324b';ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.fillText('SCRATCH TO REVEAL',w/2,h/2-5);
+ ctx.font='14px system-ui';ctx.fillText('✨ UNISON ✨',w/2,h/2+23);
+ ctx.globalCompositeOperation='destination-out';
+}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function scratch(e){if(!drawing)return;const p=pos(e);ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p.x,p.y,24,0,Math.PI*2);ctx.fill();checkReveal();}
+canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);scratch(e)});
+canvas.addEventListener('pointermove',scratch);
+canvas.addEventListener('pointerup',()=>drawing=false);
+canvas.addEventListener('pointercancel',()=>drawing=false);
+function checkReveal(){
+ if(revealed)return;
+ try{const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;let clear=0;for(let i=3;i<d.length;i+=4)if(d[i]===0)clear++;if(clear/d.length*4>.48){revealed=true;canvas.style.transition='opacity .5s';canvas.style.opacity='0';setTimeout(()=>canvas.style.display='none',520);celebrate();}}
+ catch(e){}
+}
+function celebrate(){
+ const colors=['#ffd166','#ef476f','#06d6a0','#8ecae6','#ffffff','#c77dff'];
+ for(let i=0;i<100;i++){const el=document.createElement('i');el.className='confetti';el.style.left=Math.random()*100+'vw';el.style.background=colors[i%colors.length];el.style.setProperty('--dx',(Math.random()*260-130)+'px');el.style.animationDuration=(2.3+Math.random()*2.4)+'s';el.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),5200);}
+}
+document.getElementById('reset').addEventListener('click',()=>{revealed=false;canvas.style.display='block';canvas.style.opacity='1';sizeCanvas()});
+window.addEventListener('resize',sizeCanvas);sizeCanvas();
+</script>
+</body>
+</html>
